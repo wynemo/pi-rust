@@ -1,4 +1,4 @@
-name: Linux x86_64
+name: Linux
 on:
   push:
     branches: [fix/extension-idle]
@@ -21,4 +21,24 @@ jobs:
         with:
           name: pi-linux-x86_64
           path: pi-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    env:
+      TARGET: aarch64-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --locked --release -p pi-coding-agent --bin pi --target "$TARGET"
+      - run: |
+          target/$TARGET/release/pi --version
+          tar -C target/$TARGET/release -czf pi-linux-arm64.tar.gz pi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pi-linux-arm64
+          path: pi-linux-arm64.tar.gz
           if-no-files-found: error
