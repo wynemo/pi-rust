@@ -1,0 +1,24 @@
+name: Linux x86_64
+on:
+  push:
+    branches: [fix/extension-idle]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --locked --release -p pi-coding-agent --bin pi
+      - run: |
+          target/release/pi --version
+          tar -C target/release -czf pi-linux-x86_64.tar.gz pi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pi-linux-x86_64
+          path: pi-linux-x86_64.tar.gz
+          if-no-files-found: error
